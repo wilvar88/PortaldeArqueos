@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portal de Monitoreo</title>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header Section -->
+        <header class="header-glass">
+            <div class="header-content">
+                <h1 class="glow-text">Portal de Monitoreo</h1>
+                <div class="controls-right">
+                    <label for="grid-size" class="control-label">Tamaño de Cuadrícula:</label>
+                    <div class="select-wrapper">
+                        <select id="grid-size" class="glass-select">
+                            <option value="auto-fit">Automático</option>
+                            <option value="2">2 Columnas (Ej. 2x...)</option>
+                            <option value="3">3 Columnas (Ej. 6x3)</option>
+                            <option value="4">4 Columnas</option>
+                            <option value="5">5 Columnas (Ej. 10x5)</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Filters Section -->
+        <section class="filters-section glass-panel">
+            <div class="filters-header" id="filters-toggle">
+                <h2 class="section-title"><i class="fa-solid fa-filter"></i> Filtros de Tiempo</h2>
+                <i class="fa-solid fa-chevron-up toggle-icon" id="filters-icon"></i>
+            </div>
+            
+            <div class="filter-content" id="filters-content">
+                <div class="filter-groups">
+                    <div class="filter-group">
+                        <span class="filter-label">Año:</span>
+                        <div class="filter-buttons" id="filter-year">
+                            <!-- Botones de años se generarán dinámicamente -->
+                            <button class="glass-btn active" data-value="all">Todos</button>
+                        </div>
+                    </div>
+                    <div class="filter-group">
+                        <span class="filter-label">Mes:</span>
+                        <div class="filter-buttons" id="filter-month">
+                            <!-- Botones de mes se generarán dinámicamente -->
+                            <button class="glass-btn active" data-value="all">Todos</button>
+                        </div>
+                    </div>
+                    <div class="filter-group">
+                        <span class="filter-label">Día:</span>
+                        <div class="filter-buttons" id="filter-day">
+                            <!-- Botones de día se generarán dinámicamente -->
+                            <button class="glass-btn active" data-value="all">Todos</button>
+                        </div>
+                    </div>
+                    <div class="filter-group">
+                        <span class="filter-label">Hora:</span>
+                        <div class="filter-buttons" id="filter-hour">
+                            <button class="glass-btn active" data-value="all">Todos</button>
+                        </div>
+                    </div>
+                    <!-- Botón de reset -->
+                    <button id="btn-reset-filters" class="glass-btn reset-btn"><i class="fa-solid fa-rotate-left"></i> Limpiar Filtros</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Dashboard / Cards Grid -->
+        <main class="dashboard-area">
+            <div id="loading" class="loading-spinner" style="display: none;">
+                <div class="spinner"></div>
+                <p>Cargando datos...</p>
+            </div>
+            
+            <div id="empty-state" class="empty-state" style="display: none;">
+                <i class="fa-solid fa-box-open"></i>
+                <p>No se encontraron registros para los filtros seleccionados.</p>
+            </div>
+
+            <div id="cards-grid" class="cards-grid grid-auto">
+                <!-- Las tarjetas se inyectarán aquí dinámicamente -->
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer-glass">
+            <p>Esta página pertenece a <strong>Wilson Varela</strong> &copy; <span id="current-year"></span></p>
+        </footer>
+    </div>
+
+    <!-- Modal para Detalles -->
+    <div id="detail-modal" class="modal-overlay">
+        <div class="modal-glass">
+            <button id="close-modal" class="close-btn"><i class="fa-solid fa-xmark"></i></button>
+            <div class="modal-header">
+                <h2 id="modal-name">Nombre del Colaborador</h2>
+                <div id="modal-status-badge" class="status-badge">Aprobado</div>
+            </div>
+            
+            <div class="modal-body">
+                <div class="detail-section">
+                    <h3><i class="fa-solid fa-id-card"></i> Información Personal</h3>
+                    <div class="detail-grid">
+                        <div class="detail-item">
+                            <span class="detail-label">Cédula</span>
+                            <span class="detail-value" id="modal-cedula">-</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">ID Cargador</span>
+                            <span class="detail-value" id="modal-id-cargador">-</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="detail-section">
+                    <h3><i class="fa-regular fa-clock"></i> Horarios de Trabajo</h3>
+                    <div class="detail-grid">
+                        <div class="detail-item">
+                            <span class="detail-label">Inicio</span>
+                            <span class="detail-value" id="modal-inicio">-</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Cierre</span>
+                            <span class="detail-value" id="modal-cierre">-</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="detail-section">
+                    <h3><i class="fa-solid fa-money-bill-transfer"></i> Transacciones</h3>
+                    <div class="detail-grid">
+                        <div class="detail-item">
+                            <span class="detail-label">Nro. Recargas</span>
+                            <span class="detail-value" id="modal-nro-recargas">-</span>
+                        </div>
+                        <div class="detail-item highlight-value">
+                            <span class="detail-label">Valor Recargas</span>
+                            <span class="detail-value" id="modal-valor-recargas">-</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Nro. Anulac. Recargas</span>
+                            <span class="detail-value" id="modal-nro-anulac">-</span>
+                        </div>
+                        <div class="detail-item text-danger">
+                            <span class="detail-label">Valor Anulac. Recargas</span>
+                            <span class="detail-value" id="modal-valor-anulac">-</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Nro. Venta tarjetas</span>
+                            <span class="detail-value" id="modal-nro-ventas">-</span>
+                        </div>
+                        <div class="detail-item highlight-value">
+                            <span class="detail-label">Valor Ventas tarjetas</span>
+                            <span class="detail-value" id="modal-valor-ventas">-</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Nro. Recarga reembolsos</span>
+                            <span class="detail-value" id="modal-nro-reembolsos">-</span>
+                        </div>
+                        <div class="detail-item highlight-value">
+                            <span class="detail-label">Valor Recarga reembolsos</span>
+                            <span class="detail-value" id="modal-valor-reembolsos">-</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Nro. Subsidio/Convenio</span>
+                            <span class="detail-value" id="modal-nro-subsidio">-</span>
+                        </div>
+                        <div class="detail-item highlight-value">
+                            <span class="detail-label">Valor Subsidio/Convenio</span>
+                            <span class="detail-value" id="modal-valor-subsidio">-</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="detail-section summary-box">
+                    <h3><i class="fa-solid fa-cash-register"></i> Cierre de Caja</h3>
+                    <div class="detail-grid gap-large">
+                        <div class="detail-item">
+                            <span class="detail-label">Total Ingresos Efectivo</span>
+                            <span class="detail-value font-large" id="modal-total-ingresos">-</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Caja Base Operación</span>
+                            <span class="detail-value font-large" id="modal-caja-base">-</span>
+                        </div>
+                        <div class="detail-item highlight-blue">
+                            <span class="detail-label">Monto Ingresado Supuesto</span>
+                            <span class="detail-value font-large" id="modal-monto-supuesto">-</span>
+                        </div>
+                        <div class="detail-item highlight-blue">
+                            <span class="detail-label">Efectivo Real en Caja</span>
+                            <span class="detail-value font-large" id="modal-efectivo-real">-</span>
+                        </div>
+                    </div>
+                    
+                    <div class="difference-box" id="modal-difference-box">
+                        <span class="diff-label">Diferencia:</span>
+                        <span class="diff-value" id="modal-diferencia">-</span>
+                        <p class="diff-msg" id="modal-diff-msg"></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <!-- PapaParse para parsear el CSV facilmente -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+    <!-- SweetAlert para notificaciones -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="app.js"></script>
+</body>
+</html>
